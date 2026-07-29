@@ -1721,9 +1721,10 @@
             state.peers = peersData.items || [];
 
             // Render peers list in sidebar info block
+            // Use escapeHtml on dynamic values (p.id) to prevent XSS vulnerability before insertion to innerHTML
             DOM.infoPeersList.innerHTML = state.peers.map(p => `
                 <div style="background:rgba(255,255,255,0.02); border:1px solid var(--card-border); padding:6px 10px; border-radius:4px; font-size:0.8rem; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-weight:600; color:#fff;">${p.id}</span>
+                    <span style="font-weight:600; color:#fff;">${escapeHtml(p.id)}</span>
                     <span style="color:var(--text-muted); font-size:0.75rem;">peer</span>
                 </div>
             `).join('');
@@ -1733,10 +1734,10 @@
                 // Default to tarik peer if it exists, otherwise the first peer
                 state.selectedPeerId = state.peers.find(p => p.id === 'tarik') ? 'tarik' : state.peers[0].id;
                 
-                // Render peer selector tabs on Overview
+                // Render peer selector tabs on Overview (prevent XSS in peer-id attribute and innerText)
                 DOM.peerSelectorTabs.style.display = 'flex';
                 DOM.peerSelectorTabs.innerHTML = state.peers.map(p => `
-                    <button class="peer-tab ${p.id === state.selectedPeerId ? 'active' : ''}" data-peer-id="${p.id}">${p.id}</button>
+                    <button class="peer-tab ${p.id === state.selectedPeerId ? 'active' : ''}" data-peer-id="${escapeHtml(p.id)}">${escapeHtml(p.id)}</button>
                 `).join('');
 
                 // Bind peer selectors
@@ -2001,9 +2002,10 @@
                 }
             } catch (err) {
                 console.error(`Failed to load context for peer ${state.selectedPeerId}:`, err);
+                // Sanitize error message to prevent Stored XSS when rendering errors
                 DOM.overviewPeerContext.innerHTML = `
                     <div style="color:var(--error-color); padding: 15px; border: 1px solid rgba(248,81,73,0.2); background:rgba(248,81,73,0.05); border-radius:6px; font-size:0.9rem;">
-                        <strong>Failed to fetch peer profile:</strong> ${err.message}
+                        <strong>Failed to fetch peer profile:</strong> ${escapeHtml(err.message)}
                     </div>
                 `;
             }
@@ -2050,9 +2052,10 @@
                 renderConclusions();
             } catch (err) {
                 console.error("Failed to load conclusions list:", err);
+                // Sanitize error message to prevent Stored XSS when rendering errors
                 DOM.conclusionsGridContainer.innerHTML = `
                     <div style="color:var(--error-color); padding: 20px; border: 1px solid rgba(248,81,73,0.2); background:rgba(248,81,73,0.05); border-radius:8px; text-align:center;">
-                        Failed to load conclusions: ${err.message}
+                        Failed to load conclusions: ${escapeHtml(err.message)}
                     </div>
                 `;
                 DOM.conclusionsPageInfo.innerText = "Error loading conclusions";
@@ -2341,9 +2344,10 @@
                 renderChatHistory(messages);
             } catch (err) {
                 console.error(`Failed to load chat messages for session ${sessionId}:`, err);
+                // Sanitize error message to prevent Stored XSS when rendering errors
                 DOM.modalChatHistory.innerHTML = `
                     <div style="color:var(--error-color); padding: 15px; border: 1px solid rgba(248,81,73,0.2); background:rgba(248,81,73,0.05); border-radius:6px; font-size:0.9rem; text-align:center;">
-                        Failed to load messages: ${err.message}
+                        Failed to load messages: ${escapeHtml(err.message)}
                     </div>
                 `;
             }
@@ -2366,10 +2370,11 @@
                 const senderLabel = isTarik ? 'tarik' : msg.peer_id;
                 const senderClass = isTarik ? 'sender-tarik' : '';
 
+                // Use escapeHtml on senderLabel to prevent XSS
                 return `
                     <div class="message-bubble ${bubbleClass}">
                         <div class="message-header">
-                            <span class="message-sender ${senderClass}">${senderLabel}</span>
+                            <span class="message-sender ${senderClass}">${escapeHtml(senderLabel)}</span>
                             <span class="message-time">${formatTimeOnly(msg.created_at)}</span>
                         </div>
                         <div class="message-text">${escapeHtml(msg.content)}</div>
@@ -2390,10 +2395,10 @@
 
         /* GENERAL UTILITY HELPERS */
 
-        // Escape HTML tags to prevent injections in chat log
+        // Escape HTML tags to prevent XSS injections when rendering dynamic data to DOM
         function escapeHtml(unsafe) {
-            if (!unsafe) return '';
-            return unsafe
+            if (unsafe == null) return '';
+            return String(unsafe)
                  .replace(/&/g, "&amp;")
                  .replace(/</g, "&lt;")
                  .replace(/>/g, "&gt;")
