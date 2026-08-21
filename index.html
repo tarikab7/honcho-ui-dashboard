@@ -496,7 +496,8 @@
             cursor: pointer;
         }
 
-        .conclusion-card:hover {
+        .conclusion-card:hover,
+        .conclusion-card:focus-visible {
             border-color: #8b949e;
         }
 
@@ -610,7 +611,8 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover,
+        .session-card:focus-visible {
             border-color: var(--accent-color);
         }
 
@@ -768,7 +770,8 @@
             font-weight: 500;
         }
 
-        .timeline-item-session:hover {
+        .timeline-item-session:hover,
+        .timeline-item-session:focus-visible {
             text-decoration: underline;
         }
 
@@ -2084,7 +2087,7 @@
                 const truncatedContent = isLongText ? c.content.substring(0, 200) + '...' : c.content;
                 
                 return `
-                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
+                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false" ${isLongText ? 'tabindex="0" role="button"' : ''}>
                         <div class="conclusion-meta">
                             <div class="conclusion-tags">
                                 <span class="tag blue">Observer: ${escapeHtml(c.observer_id)}</span>
@@ -2101,7 +2104,7 @@
 
             // Bind click expand behavior
             document.querySelectorAll('.conclusion-card.expandable').forEach(card => {
-                card.addEventListener('click', () => {
+                const toggleCard = () => {
                     const isExpanded = card.getAttribute('data-expanded') === 'true';
                     const fullText = decodeURIComponent(card.getAttribute('data-full-text'));
                     const truncatedText = decodeURIComponent(card.getAttribute('data-truncated-text'));
@@ -2116,6 +2119,14 @@
                         contentDiv.innerText = fullText;
                         hintDiv.innerText = 'Click to collapse';
                         card.setAttribute('data-expanded', 'true');
+                    }
+                };
+
+                card.addEventListener('click', toggleCard);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        toggleCard();
                     }
                 });
             });
@@ -2172,7 +2183,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" data-session-id="${escapeHtml(s.id)}" tabindex="0" role="button">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2196,9 +2207,17 @@
 
             // Bind session click handler
             document.querySelectorAll('.session-card').forEach(card => {
-                card.addEventListener('click', () => {
+                const handleSessionOpen = () => {
                     const sessionId = card.getAttribute('data-session-id');
                     openSessionModal(sessionId);
+                };
+
+                card.addEventListener('click', handleSessionOpen);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        handleSessionOpen();
+                    }
                 });
             });
         }
@@ -2259,7 +2278,7 @@
                         <div class="timeline-item">
                             <div class="timeline-item-card">
                                 <div class="timeline-item-header">
-                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
+                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details" tabindex="0" role="button">Session: ${escapeHtml(shortSessionId)}</span>
                                     <span class="timeline-item-time">${formatTimeOnly(obs.createdAt)}</span>
                                 </div>
                                 <div class="timeline-item-content">
@@ -2280,10 +2299,18 @@
 
             // Bind session click events inside timeline
             DOM.observationsTimelineContainer.querySelectorAll('.timeline-item-session').forEach(link => {
-                link.addEventListener('click', (e) => {
+                const handleSessionLink = (e) => {
                     e.stopPropagation();
                     const sId = link.getAttribute('data-session-id');
                     openSessionModal(sId);
+                };
+
+                link.addEventListener('click', handleSessionLink);
+                link.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        handleSessionLink(e);
+                    }
                 });
             });
         }
