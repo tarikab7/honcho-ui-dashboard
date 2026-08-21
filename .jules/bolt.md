@@ -1,3 +1,6 @@
 ## 2026-06-19 - Sequential API Fetches in loadWorkspaceMeta
 **Learning:** The loadWorkspaceMeta function was performing three sequential API fetches and one duplicate fetch for conclusions/list, blocking the UI update by adding unnecessary latency waterfalls.
 **Action:** Replaced the sequential fetches with a single Promise.all concurrent execution and reused the initial conclusions payload instead of making a duplicate HTTP request.
+## 2026-06-20 - Event Binding Memory Leaks in List Rendering
+**Learning:** The codebase previously attached individual `click` event listeners directly to dynamically rendered DOM elements (e.g., in `.forEach` loops inside functions like `renderConclusions` and `loadSessionsTab`). This pattern caused both memory leaks on re-renders and main thread blocking during large list pagination (O(N) operations per render).
+**Action:** Implemented the Event Delegation pattern by binding a single listener to the parent containers (`DOM.conclusionsGridContainer`, `DOM.sessionsGridContainer`, etc.) in the initialization phase (`initEvents`) and using `e.target.closest()` to handle child events. This changed listener assignment from O(N) to O(1) per render and resolved memory leaks on updates.
