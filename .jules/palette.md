@@ -1,3 +1,7 @@
 ## 2026-06-18 - Div Elements as Buttons
 **Learning:** The application extensively uses `div` elements (like `.session-card` and `.conclusion-card`) with click listeners for interactive content without providing `tabindex` or keyboard event handlers (`keydown`), rendering these core interactions completely inaccessible to keyboard and screen reader users.
 **Action:** In future updates or new components, interactive elements should either use semantic `<button>` / `<a>` tags, or `div` elements must be explicitly equipped with `tabindex="0"`, `role="button"`, and `keydown` handlers for Enter/Space keys to ensure full accessibility.
+
+## 2024-05-18 - Keyboard accessibility for dynamically rendered non-native list items
+**Learning:** Attaching individual keyboard event listeners (for `keydown` with `Enter`/`Space`) to every single item in a large dynamic list during render causes severe DOM bloat, memory leaks, and performance overhead. Furthermore, non-native elements like `div` or `span` cards require `tabindex="0"` and `role="button"` for basic keyboard reachability, and need `e.preventDefault()` on the Space key to avoid annoying page scrolling during interactions.
+**Action:** Always utilize Event Delegation by attaching a single `keydown` listener to a stable parent container (or `document`) in `initEvents()`. Filter the `e.target`/`activeElement` for the desired class, and ensure `tabindex="0"`, `role="button"`, and `e.preventDefault()` for the Space key are implemented.
