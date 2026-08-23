@@ -1450,6 +1450,24 @@
                 selectWorkspace(e.target.value);
             });
 
+            // Global delegated keyboard events for non-native interactive elements
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const activeElement = document.activeElement;
+                    if (
+                        activeElement &&
+                        (activeElement.classList.contains('session-card') ||
+                         activeElement.classList.contains('timeline-item-session') ||
+                         activeElement.classList.contains('expandable'))
+                    ) {
+                        if (e.key === ' ') {
+                            e.preventDefault(); // Prevent page scroll
+                        }
+                        activeElement.click();
+                    }
+                }
+            });
+
             // Conclusions search
             let searchTimeout;
             DOM.conclusionsSearch.addEventListener('input', (e) => {
@@ -2084,7 +2102,7 @@
                 const truncatedContent = isLongText ? c.content.substring(0, 200) + '...' : c.content;
                 
                 return `
-                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
+                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" ${isLongText ? 'tabindex="0" role="button"' : ''} data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
                         <div class="conclusion-meta">
                             <div class="conclusion-tags">
                                 <span class="tag blue">Observer: ${escapeHtml(c.observer_id)}</span>
@@ -2172,7 +2190,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" tabindex="0" role="button" data-session-id="${escapeHtml(s.id)}">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2259,7 +2277,7 @@
                         <div class="timeline-item">
                             <div class="timeline-item-card">
                                 <div class="timeline-item-header">
-                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
+                                    <span class="timeline-item-session" tabindex="0" role="button" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
                                     <span class="timeline-item-time">${formatTimeOnly(obs.createdAt)}</span>
                                 </div>
                                 <div class="timeline-item-content">
