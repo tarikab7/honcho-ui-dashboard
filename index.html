@@ -496,7 +496,7 @@
             cursor: pointer;
         }
 
-        .conclusion-card:hover {
+        .conclusion-card:hover, .conclusion-card:focus-visible {
             border-color: #8b949e;
         }
 
@@ -610,7 +610,7 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover, .session-card:focus-visible {
             border-color: var(--accent-color);
         }
 
@@ -768,7 +768,7 @@
             font-weight: 500;
         }
 
-        .timeline-item-session:hover {
+        .timeline-item-session:hover, .timeline-item-session:focus-visible {
             text-decoration: underline;
         }
 
@@ -1432,6 +1432,17 @@
 
         // Set up Event Listeners
         function initEvents() {
+            // Global delegated keyboard listener for elements with role="button"
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const target = e.target;
+                    if (target.getAttribute('role') === 'button') {
+                        if (e.key === ' ') e.preventDefault(); // Prevent page scroll on Space
+                        target.click();
+                    }
+                }
+            });
+
             // Refresh button
             DOM.refreshBtn.addEventListener('click', () => {
                 refreshActiveTab();
@@ -2084,7 +2095,7 @@
                 const truncatedContent = isLongText ? c.content.substring(0, 200) + '...' : c.content;
                 
                 return `
-                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
+                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false" ${isLongText ? 'tabindex="0" role="button"' : ''}>
                         <div class="conclusion-meta">
                             <div class="conclusion-tags">
                                 <span class="tag blue">Observer: ${escapeHtml(c.observer_id)}</span>
@@ -2172,7 +2183,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" data-session-id="${escapeHtml(s.id)}" tabindex="0" role="button">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2259,7 +2270,7 @@
                         <div class="timeline-item">
                             <div class="timeline-item-card">
                                 <div class="timeline-item-header">
-                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
+                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details" tabindex="0" role="button">Session: ${escapeHtml(shortSessionId)}</span>
                                     <span class="timeline-item-time">${formatTimeOnly(obs.createdAt)}</span>
                                 </div>
                                 <div class="timeline-item-content">
