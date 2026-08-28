@@ -496,7 +496,7 @@
             cursor: pointer;
         }
 
-        .conclusion-card:hover {
+        .conclusion-card:hover, .conclusion-card.expandable:focus-visible {
             border-color: #8b949e;
         }
 
@@ -610,7 +610,7 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover, .session-card:focus-visible {
             border-color: var(--accent-color);
         }
 
@@ -768,7 +768,7 @@
             font-weight: 500;
         }
 
-        .timeline-item-session:hover {
+        .timeline-item-session:hover, .timeline-item-session:focus-visible {
             text-decoration: underline;
         }
 
@@ -2084,7 +2084,7 @@
                 const truncatedContent = isLongText ? c.content.substring(0, 200) + '...' : c.content;
                 
                 return `
-                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
+                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" ${isLongText ? 'role="button" tabindex="0"' : ''} data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
                         <div class="conclusion-meta">
                             <div class="conclusion-tags">
                                 <span class="tag blue">Observer: ${escapeHtml(c.observer_id)}</span>
@@ -2101,6 +2101,12 @@
 
             // Bind click expand behavior
             document.querySelectorAll('.conclusion-card.expandable').forEach(card => {
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        card.click();
+                    }
+                });
                 card.addEventListener('click', () => {
                     const isExpanded = card.getAttribute('data-expanded') === 'true';
                     const fullText = decodeURIComponent(card.getAttribute('data-full-text'));
@@ -2172,7 +2178,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" role="button" tabindex="0" data-session-id="${escapeHtml(s.id)}">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2196,6 +2202,12 @@
 
             // Bind session click handler
             document.querySelectorAll('.session-card').forEach(card => {
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        card.click();
+                    }
+                });
                 card.addEventListener('click', () => {
                     const sessionId = card.getAttribute('data-session-id');
                     openSessionModal(sessionId);
@@ -2259,7 +2271,7 @@
                         <div class="timeline-item">
                             <div class="timeline-item-card">
                                 <div class="timeline-item-header">
-                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
+                                    <span class="timeline-item-session" role="button" tabindex="0" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
                                     <span class="timeline-item-time">${formatTimeOnly(obs.createdAt)}</span>
                                 </div>
                                 <div class="timeline-item-content">
@@ -2280,6 +2292,12 @@
 
             // Bind session click events inside timeline
             DOM.observationsTimelineContainer.querySelectorAll('.timeline-item-session').forEach(link => {
+                link.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        if (e.key === ' ') e.preventDefault();
+                        link.click();
+                    }
+                });
                 link.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const sId = link.getAttribute('data-session-id');
