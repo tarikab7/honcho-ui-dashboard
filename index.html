@@ -610,7 +610,8 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover,
+        .session-card:focus-visible {
             border-color: var(--accent-color);
         }
 
@@ -1492,6 +1493,26 @@
                     closeModal();
                 }
             });
+
+            // Sessions Tab Delegated Click and Keyboard Access
+            const handleSessionCardInteraction = (e) => {
+                const card = e.target.closest('.session-card');
+                if (card) {
+                    // Only trigger on click or Enter/Space keys
+                    if (e.type === 'click' || (e.type === 'keydown' && (e.key === 'Enter' || e.key === ' '))) {
+                        if (e.key === ' ') {
+                            e.preventDefault(); // Prevent page scroll on Space
+                        }
+                        const sessionId = card.getAttribute('data-session-id');
+                        if (sessionId) {
+                            openSessionModal(sessionId);
+                        }
+                    }
+                }
+            };
+
+            DOM.sessionsGridContainer.addEventListener('click', handleSessionCardInteraction);
+            DOM.sessionsGridContainer.addEventListener('keydown', handleSessionCardInteraction);
         }
 
         // Switch active tab view
@@ -2172,7 +2193,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" data-session-id="${escapeHtml(s.id)}" role="button" tabindex="0">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2194,13 +2215,6 @@
                 `;
             }).join('');
 
-            // Bind session click handler
-            document.querySelectorAll('.session-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    const sessionId = card.getAttribute('data-session-id');
-                    openSessionModal(sessionId);
-                });
-            });
         }
 
         /* 4. OBSERVATIONS TAB CONTROLLER */
@@ -2392,8 +2406,8 @@
 
         // Escape HTML tags to prevent injections in chat log
         function escapeHtml(unsafe) {
-            if (!unsafe) return '';
-            return unsafe
+            if (!unsafe && unsafe !== 0 && unsafe !== false) return '';
+            return String(unsafe)
                  .replace(/&/g, "&amp;")
                  .replace(/</g, "&lt;")
                  .replace(/>/g, "&gt;")
