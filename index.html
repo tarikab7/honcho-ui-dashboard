@@ -610,7 +610,7 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover, .session-card:focus-visible {
             border-color: var(--accent-color);
         }
 
@@ -2172,7 +2172,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" data-session-id="${escapeHtml(s.id)}" tabindex="0" role="button" aria-label="View session details">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2196,10 +2196,15 @@
 
             // Bind session click handler
             document.querySelectorAll('.session-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    const sessionId = card.getAttribute('data-session-id');
-                    openSessionModal(sessionId);
-                });
+                const handler = (e) => {
+                    if (e.type === 'click' || (e.type === 'keydown' && (e.key === 'Enter' || e.key === ' '))) {
+                        if (e.key === ' ') e.preventDefault();
+                        const sessionId = card.getAttribute('data-session-id');
+                        openSessionModal(sessionId);
+                    }
+                };
+                card.addEventListener('click', handler);
+                card.addEventListener('keydown', handler);
             });
         }
 
