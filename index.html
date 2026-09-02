@@ -496,7 +496,8 @@
             cursor: pointer;
         }
 
-        .conclusion-card:hover {
+        .conclusion-card:hover, .conclusion-card.expandable:focus-visible {
+            outline: none;
             border-color: #8b949e;
         }
 
@@ -610,7 +611,8 @@
             cursor: pointer;
         }
 
-        .session-card:hover {
+        .session-card:hover, .session-card:focus-visible {
+            outline: none;
             border-color: var(--accent-color);
         }
 
@@ -768,7 +770,8 @@
             font-weight: 500;
         }
 
-        .timeline-item-session:hover {
+        .timeline-item-session:hover, .timeline-item-session:focus-visible {
+            outline: none;
             text-decoration: underline;
         }
 
@@ -1492,6 +1495,69 @@
                     closeModal();
                 }
             });
+
+            // Card Interaction Handling (Delegated)
+            function handleCardInteraction(e) {
+                // Determine if event is a click or keyboard activation
+                const isClick = e.type === 'click';
+                const isKeyActivation = e.type === 'keydown' && (e.key === 'Enter' || e.key === ' ');
+
+                if (e.type === 'keydown' && e.key === ' ') {
+                    e.preventDefault(); // Prevent page scroll on Space
+                }
+
+                if (isClick || isKeyActivation) {
+                    // Check for Conclusion Card Expand
+                    const conclusionCard = e.target.closest('.conclusion-card.expandable');
+                    if (conclusionCard) {
+                        e.stopPropagation();
+                        const isExpanded = conclusionCard.getAttribute('data-expanded') === 'true';
+                        const fullText = decodeURIComponent(conclusionCard.getAttribute('data-full-text'));
+                        const truncatedText = decodeURIComponent(conclusionCard.getAttribute('data-truncated-text'));
+                        const contentDiv = conclusionCard.querySelector('.conclusion-content');
+                        const hintDiv = conclusionCard.querySelector('.conclusion-expand-hint');
+
+                        if (isExpanded) {
+                            contentDiv.innerText = truncatedText;
+                            hintDiv.innerText = 'Click to expand';
+                            conclusionCard.setAttribute('data-expanded', 'false');
+                        } else {
+                            contentDiv.innerText = fullText;
+                            hintDiv.innerText = 'Click to collapse';
+                            conclusionCard.setAttribute('data-expanded', 'true');
+                        }
+                        return; // Handle only one action
+                    }
+
+                    // Check for Session Card Open
+                    const sessionCard = e.target.closest('.session-card');
+                    if (sessionCard) {
+                        e.stopPropagation();
+                        const sessionId = sessionCard.getAttribute('data-session-id');
+                        openSessionModal(sessionId);
+                        return;
+                    }
+
+                    // Check for Timeline Session Item Open
+                    const timelineSessionItem = e.target.closest('.timeline-item-session');
+                    if (timelineSessionItem) {
+                        e.stopPropagation();
+                        const sessionId = timelineSessionItem.getAttribute('data-session-id');
+                        openSessionModal(sessionId);
+                        return;
+                    }
+                }
+            }
+
+            // Attach delegated listeners to container elements
+            DOM.conclusionsGridContainer.addEventListener('click', handleCardInteraction);
+            DOM.conclusionsGridContainer.addEventListener('keydown', handleCardInteraction);
+
+            DOM.sessionsGridContainer.addEventListener('click', handleCardInteraction);
+            DOM.sessionsGridContainer.addEventListener('keydown', handleCardInteraction);
+
+            DOM.observationsTimelineContainer.addEventListener('click', handleCardInteraction);
+            DOM.observationsTimelineContainer.addEventListener('keydown', handleCardInteraction);
         }
 
         // Switch active tab view
@@ -2084,7 +2150,7 @@
                 const truncatedContent = isLongText ? c.content.substring(0, 200) + '...' : c.content;
                 
                 return `
-                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
+                    <div class="conclusion-card ${isLongText ? 'expandable' : ''}" ${isLongText ? 'tabindex="0" role="button"' : ''} data-full-text="${encodeURIComponent(escapeHtml(c.content))}" data-truncated-text="${encodeURIComponent(escapeHtml(truncatedContent))}" data-expanded="false">
                         <div class="conclusion-meta">
                             <div class="conclusion-tags">
                                 <span class="tag blue">Observer: ${escapeHtml(c.observer_id)}</span>
@@ -2098,27 +2164,6 @@
                     </div>
                 `;
             }).join('');
-
-            // Bind click expand behavior
-            document.querySelectorAll('.conclusion-card.expandable').forEach(card => {
-                card.addEventListener('click', () => {
-                    const isExpanded = card.getAttribute('data-expanded') === 'true';
-                    const fullText = decodeURIComponent(card.getAttribute('data-full-text'));
-                    const truncatedText = decodeURIComponent(card.getAttribute('data-truncated-text'));
-                    const contentDiv = card.querySelector('.conclusion-content');
-                    const hintDiv = card.querySelector('.conclusion-expand-hint');
-
-                    if (isExpanded) {
-                        contentDiv.innerText = truncatedText;
-                        hintDiv.innerText = 'Click to expand';
-                        card.setAttribute('data-expanded', 'false');
-                    } else {
-                        contentDiv.innerText = fullText;
-                        hintDiv.innerText = 'Click to collapse';
-                        card.setAttribute('data-expanded', 'true');
-                    }
-                });
-            });
 
             // Update Pagination Status
             const startIdx = (state.conclusionsPage - 1) * state.conclusionsSize + 1;
@@ -2172,7 +2217,7 @@
                 }
 
                 return `
-                    <div class="session-card" data-session-id="${escapeHtml(s.id)}">
+                    <div class="session-card" tabindex="0" role="button" data-session-id="${escapeHtml(s.id)}">
                         <div class="session-header">
                             <span class="session-id" title="${escapeHtml(s.id)}">${escapeHtml(shortenedId)}</span>
                             <span class="session-source-badge ${sourceClass}">${sourceText}</span>
@@ -2193,14 +2238,6 @@
                     </div>
                 `;
             }).join('');
-
-            // Bind session click handler
-            document.querySelectorAll('.session-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    const sessionId = card.getAttribute('data-session-id');
-                    openSessionModal(sessionId);
-                });
-            });
         }
 
         /* 4. OBSERVATIONS TAB CONTROLLER */
@@ -2259,7 +2296,7 @@
                         <div class="timeline-item">
                             <div class="timeline-item-card">
                                 <div class="timeline-item-header">
-                                    <span class="timeline-item-session" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
+                                    <span class="timeline-item-session" tabindex="0" role="button" data-session-id="${escapeHtml(obs.sessionId)}" title="View session details">Session: ${escapeHtml(shortSessionId)}</span>
                                     <span class="timeline-item-time">${formatTimeOnly(obs.createdAt)}</span>
                                 </div>
                                 <div class="timeline-item-content">
@@ -2277,15 +2314,6 @@
             }
 
             DOM.observationsTimelineContainer.innerHTML = timelineHtml;
-
-            // Bind session click events inside timeline
-            DOM.observationsTimelineContainer.querySelectorAll('.timeline-item-session').forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const sId = link.getAttribute('data-session-id');
-                    openSessionModal(sId);
-                });
-            });
         }
 
         /* SESSION MODAL DETAILS HANDLER */
@@ -2392,8 +2420,8 @@
 
         // Escape HTML tags to prevent injections in chat log
         function escapeHtml(unsafe) {
-            if (!unsafe) return '';
-            return unsafe
+            if (!unsafe && unsafe !== 0 && unsafe !== false) return '';
+            return String(unsafe)
                  .replace(/&/g, "&amp;")
                  .replace(/</g, "&lt;")
                  .replace(/>/g, "&gt;")
